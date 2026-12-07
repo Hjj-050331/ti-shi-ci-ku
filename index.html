@@ -28,6 +28,7 @@
   --hi:none;
   --ring:0 0 0 3px rgba(45,212,191,.28);
   --glass-blur:blur(16px) saturate(1.35);
+  --spot-panel:rgba(16,52,62,.34); --spot-panel-side:rgba(16,52,62,.20); --spot-blur:blur(20px) saturate(1.4);
   --ease:cubic-bezier(.2,.8,.3,1);
   --dur:.18s;
   color-scheme:dark;
@@ -49,6 +50,7 @@ body.night{
   --hover:rgba(168,238,228,.09); --active:rgba(168,238,228,.16);
   --teal:#2dd4bf; --teal-strong:#5eead4; --teal-soft:rgba(45,212,191,.12);
   --teal-dim:rgba(45,212,191,.5);
+  --spot-panel:rgba(6,26,34,.42); --spot-panel-side:rgba(6,26,34,.28);
   --code-bg:rgba(2,12,17,.6); --code-ink:#e6f4f1;
   --shadow-soft:0 2px 10px rgba(0,0,0,.45);
   --shadow-lift:0 12px 32px rgba(0,0,0,.6);
@@ -187,41 +189,60 @@ body.side-closed .sidebar{display:none}
 @media (max-width:34rem){ #helpBtn{display:none} }
 #readProgress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--teal);z-index:70;transition:width .12s linear}
 .wrap{width:100%;max-width:64rem;margin:0 auto;padding:1.6rem 1.25rem 3rem;flex:1}
-/* ---------- HOME slim title (single line; the card ring is the main visual) ---------- */
+/* ---------- HOME slim title (single line; the spotlight carousel is the main visual) ---------- */
 .home-title{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;margin:.2rem 0 0;padding:0 .2rem;animation:rise .5s var(--ease) both}
 .home-title h1{font-size:1.05rem;line-height:1.4;margin:0;color:var(--ink);font-weight:600;letter-spacing:.02em}
 .home-title span{font-size:.82rem;color:var(--faint)}
-/* ---------- card ring (CSS 3D, draggable, full 360 spin in JS) ---------- */
-.ring-sec{margin:.9rem 0 .4rem}
-.ring-stage{
-  position:relative;height:21rem;perspective:1100px;overflow:hidden;cursor:grab;touch-action:pan-y;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);
+/* ---------- spotlight carousel (replaces the old card ring) ---------- */
+.spot-sec{position:relative;margin:.9rem 0 .4rem}
+.spot-stage{
+  position:relative;height:20rem;overflow:hidden;cursor:grab;touch-action:pan-y;
 }
-.ring-stage.dragging{cursor:grabbing}
-.ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
-.ring-card{
+.spot-stage.dragging{cursor:grabbing}
+.spot-track{
+  position:absolute;inset:0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+}
+.spot-card{
   --cc:var(--teal);
-  position:absolute;left:-6.9rem;top:-8.1rem;width:13.8rem;height:16.2rem;
-  border-radius:var(--r-card);border:1px solid var(--brd);padding:1.05rem 1.1rem;
-  background:var(--panel);
-  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  position:absolute;left:50%;top:50%;width:21rem;height:16.5rem;margin:-8.25rem 0 0 -10.5rem;
+  border-radius:var(--r-card);border:1px solid var(--brd);padding:1.1rem 1.2rem;
+  background:var(--spot-panel-side);
+  -webkit-backdrop-filter:var(--spot-blur);backdrop-filter:var(--spot-blur);
   box-shadow:var(--shadow-soft);color:var(--ink);text-align:left;cursor:pointer;font:inherit;
-  display:flex;flex-direction:column;backface-visibility:hidden;
+  display:flex;flex-direction:column;
+  text-shadow:0 1px 8px rgba(0,10,14,.5);
+  transition:transform .55s var(--ease),opacity .55s var(--ease),background .55s var(--ease),box-shadow .55s var(--ease),border-color .55s var(--ease);
 }
-.ring-card *{pointer-events:none}
-.ring-card .rc-ic{width:2.4rem;height:2.4rem;border-radius:8px;display:flex;align-items:center;justify-content:center;border:1px solid var(--brd);color:var(--teal-strong);background:var(--hover);margin-bottom:.7rem}
-.ring-card .rc-ic svg{width:1.2rem;height:1.2rem}
-.ring-card h3{font-size:1.02rem;line-height:1.45;margin:0 0 .35rem;font-weight:600}
-.ring-card .rc-count{font-size:1.8rem;font-weight:700;color:var(--ink);line-height:1.1}
-.ring-card .rc-count small{font-size:.85rem;font-weight:500;color:var(--muted);margin-left:.3rem}
-.ring-card p{margin:.45rem 0 0;font-size:.83rem;color:var(--muted);line-height:1.55;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.ring-card .rc-go{margin-top:auto;font-size:.85rem;font-weight:600;color:var(--teal-strong)}
+.spot-card.center{background:var(--spot-panel);border-color:var(--brd-strong);box-shadow:var(--shadow-lift)}
+.spot-card *{pointer-events:none}
+.spot-card .rc-ic{width:2.4rem;height:2.4rem;border-radius:8px;display:flex;align-items:center;justify-content:center;border:1px solid var(--brd);color:var(--teal-strong);background:var(--hover);margin-bottom:.7rem}
+.spot-card .rc-ic svg{width:1.2rem;height:1.2rem}
+.spot-card h3{font-size:1.02rem;line-height:1.45;margin:0 0 .35rem;font-weight:600}
+.spot-card .rc-count{font-size:1.8rem;font-weight:700;color:var(--ink);line-height:1.1}
+.spot-card .rc-count small{font-size:.85rem;font-weight:500;color:var(--muted);margin-left:.3rem}
+.spot-card p{margin:.45rem 0 0;font-size:.83rem;color:var(--muted);line-height:1.55;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.spot-card .rc-go{margin-top:auto;font-size:.85rem;font-weight:600;color:var(--teal-strong)}
+.spot-arrow{
+  position:absolute;top:10rem;transform:translateY(-50%);z-index:20;
+  width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid var(--brd);
+  background:rgba(8,34,43,.35);color:var(--ink);font-size:1.5rem;line-height:1;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 0 .15rem;
+}
+.spot-arrow:hover{background:rgba(8,34,43,.6);border-color:var(--brd-strong)}
+.spot-prev{left:.5rem}
+.spot-next{right:.5rem}
+.spot-dots{display:flex;gap:.45rem;justify-content:center;flex-wrap:wrap;margin:.75rem 0 0;padding:0 .5rem}
+.spot-dot{width:.55rem;height:.55rem;border-radius:50%;border:none;padding:0;background:rgba(238,247,244,.35);cursor:pointer}
+.spot-dot.active{background:var(--teal);transform:scale(1.3)}
 @media (max-width:40rem){
-  .ring-stage{height:17.5rem;perspective:800px}
-  .ring-card{left:-5.4rem;top:-6.9rem;width:10.8rem;height:13.8rem;padding:.85rem .9rem}
-  .ring-card .rc-count{font-size:1.45rem}
-  .ring-card p{-webkit-line-clamp:2}
+  .spot-stage{height:17rem}
+  .spot-card{width:16.5rem;height:14rem;margin:-7rem 0 0 -8.25rem;padding:.9rem 1rem}
+  .spot-card .rc-count{font-size:1.45rem}
+  .spot-card p{-webkit-line-clamp:2}
+  .spot-arrow{top:8.5rem;width:2.2rem;height:2.2rem;font-size:1.25rem}
 }
 /* ---------- home controls ---------- */
 .home-controls{margin:1.6rem 0 0}
@@ -425,17 +446,20 @@ footer{width:100%;max-width:64rem;margin:0 auto;padding:0 1.25rem 2.2rem;color:v
   </div>
 
   <div class="wrap">
-    <!-- ======== 首页：视频封面 + 卡片环 + 卡片网格 ======== -->
+    <!-- ======== 首页：视频封面 + 焦点轮播 + 卡片网格 ======== -->
     <div id="homeView">
       <div class="home-title">
         <h1>创作空间</h1>
         <span id="homeCount"></span>
       </div>
 
-      <section class="ring-sec" id="ringSec">
-        <div class="ring-stage" id="ringStage" aria-label="卡片环，可拖动旋转">
-          <div class="ring" id="ring"></div>
+      <section class="spot-sec" id="ringSec">
+        <div class="spot-stage" id="spotStage" aria-label="文档轮播，可左右切换" tabindex="0">
+          <div class="spot-track" id="spotTrack"></div>
         </div>
+        <button type="button" class="spot-arrow spot-prev" id="spotPrev" aria-label="上一张">&#8249;</button>
+        <button type="button" class="spot-arrow spot-next" id="spotNext" aria-label="下一张">&#8250;</button>
+        <div class="spot-dots" id="spotDots" role="tablist" aria-label="选择第几张"></div>
       </section>
 
       <section class="home-controls">
@@ -578,7 +602,7 @@ footer{width:100%;max-width:64rem;margin:0 auto;padding:0 1.25rem 2.2rem;color:v
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpHeading">
     <h3 id="helpHeading">使用说明</h3>
     <p class="body-text">这个站没有密码，公开访问，查看、复制、下载都不用登录。</p>
-    <p class="body-text">首页是视频封面、卡片环和空间卡片，左边栏列着全部空间。点任意一张卡片，就进到那个空间：空间里只有这个空间自己的卡片，左边栏也只列这个空间自己的卡片，点卡片名就在右边打开原文，不会出现别的空间。点一张卡片才打开原文——整份全文一页看完，不拆成一条一条。原文页里点「返回卡片」就回到卡片列表；想换到别的空间，点「返回卡片页」回首页再选。</p>
+    <p class="body-text">首页是视频封面、焦点轮播和空间卡片，左边栏列着全部空间。点任意一张卡片，就进到那个空间：空间里只有这个空间自己的卡片，左边栏也只列这个空间自己的卡片，点卡片名就在右边打开原文，不会出现别的空间。点一张卡片才打开原文——整份全文一页看完，不拆成一条一条。原文页里点「返回卡片」就回到卡片列表；想换到别的空间，点「返回卡片页」回首页再选。</p>
     <p class="body-text">空间可以增加：点首页的「添加空间」或右上角加号，填个名字就行，新空间也能删掉。空间里的卡片也可以增加：进到空间里点「添加卡片」，填标题、粘贴整份内容（也能导入 txt / md 文件），新卡片也能删掉。空间和卡片都能改名，卡片上有「改名」按钮，改完刷新还是新名字。新增和改名都只存在这台设备的浏览器里。</p>
     <p class="body-text">在原文页点「复制全文」，按钮会变成「已复制 ✓」；点「下载整份」可以存成 .md 文件。用顶部的搜索能搜标题和全文，进到原文里还能在这一份里继续找词。看到想留下的空间，点星收藏。链接里会带上当前空间、卡片和搜索词，刷新后还能定位回去。</p>
     <div class="row">
@@ -1088,7 +1112,7 @@ function renderHome(){
   docs.forEach(function(d){ totalCards += spaceCards(d).length; });
   var hc = $("homeCount");
   if(hc) hc.textContent = docs.length + " 个空间 · " + totalCards + " 张卡片 · " + totalEntries + " 条内容";
-  renderRing(docs);
+  renderSpot(docs);
   renderRecent();
   renderGrid();
   renderFoot();
@@ -1126,6 +1150,7 @@ function renderGrid(){
     syncURL();
   });
   $("ringSec").style.display = filtered ? "none" : "";
+  if(!filtered && typeof layoutSpot === "function") layoutSpot();
   $("cardGrid").innerHTML = list.map(function(d, i){ return docCardHTML(d, i); }).join("");
   $("emptyState").classList.toggle("show", list.length === 0);
   $("emptyText").textContent = state.favOnly
@@ -1188,50 +1213,16 @@ function renderFoot(){
   $("footLine").textContent = "创作空间 · 共 " + docs.length + " 个空间：" + parts.join(" · ") + "。公开访问，查看、复制、下载都不用登录。";
 }
 
-/* ---------- card ring (lightweight CSS 3D, draggable) ---------- */
-var ringState = { rot: 0, rz: 0, vel: 0, dragging: false, moved: 0, lastX: 0, lastT: 0, raf: null, docs: [] };
-/* ring geometry adapts to card count: more cards -> smaller cards + larger radius,
-   capped so the projected ring fits inside the stage (side cards fade before the edge) */
-function ringGeom(n){
-  var stage = $("ringStage");
-  var w = stage ? stage.clientWidth : window.innerWidth;
-  var mob = window.innerWidth <= 640;
-  var baseW = mob ? 173 : 221;
-  var persp = mob ? 800 : 1100;
-  if(n <= 1) return { rz: 0, s: 1 };
-  var halfChord = baseW * 1.15 / 2; /* half of (card width + 15% gap) */
-  var margin = Math.max(24, w * 0.04);
-  var halfW = Math.max(120, w / 2 - margin);
-  /* widest projected extent of a card at radius R (sampled over facing angles) */
-  function maxExtent(R, cardW){
-    var m = 0;
-    for(var d = 0; d <= 90; d += 2){
-      var th = d * Math.PI / 180;
-      var z = -R * (1 - Math.cos(th));
-      var sc = persp / (persp - z);
-      var e = R * Math.sin(th) * sc + (cardW * Math.cos(th) * sc) / 2;
-      if(e > m) m = e;
-    }
-    return m;
-  }
-  /* binary-search the largest radius whose projected ring fits inside the stage */
-  var lo = 0, hi = 20000;
-  for(var it = 0; it < 28; it++){
-    var mid = (lo + hi) / 2;
-    var sMid = Math.min(1, (mid * Math.sin(Math.PI / n)) / halfChord);
-    if(maxExtent(mid, baseW * sMid) <= halfW) lo = mid; else hi = mid;
-  }
-  var rFit = lo;
-  var s = Math.min(1, (rFit * Math.sin(Math.PI / n)) / halfChord);
-  s = Math.max(0.45, s);
-  var rz = (halfChord * s) / Math.sin(Math.PI / n);
-  return { rz: rz, s: s };
-}
-function renderRing(docs){
-  ringState.docs = docs.slice();
-  var ring = $("ring");
-  ring.innerHTML = ringState.docs.map(function(d, i){
-    return '<button type="button" class="ring-card" data-cat="' + esc(d.cat) + '" data-id="' + esc(d.id) + '" data-i="' + i + '" aria-label="进入《' + esc(d.title) + '》的空间">'
+/* ---------- spotlight carousel (replaces the old card ring) ---------- */
+var spotState = { docs: [], cur: 0, timer: null, dragging: false, moved: 0, hover: false };
+var SPOT_AUTO_MS = 4500; /* auto-advance every 4.5s */
+function spotReducedMotion(){ return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function renderSpot(docs){
+  spotState.docs = docs.slice();
+  spotState.cur = 0;
+  var track = $("spotTrack");
+  track.innerHTML = spotState.docs.map(function(d, i){
+    return '<button type="button" class="spot-card" data-cat="' + esc(d.cat) + '" data-id="' + esc(d.id) + '" data-i="' + i + '" aria-label="进入《' + esc(d.title) + '》的空间">'
       + '<span class="rc-ic">' + DOCICON + '</span>'
       + '<h3>' + esc(d.title) + '</h3>'
       + '<span class="rc-count">' + entryCount(d) + '<small>条</small></span>'
@@ -1239,84 +1230,133 @@ function renderRing(docs){
       + '<span class="rc-go">进入空间 →</span>'
       + '</button>';
   }).join("");
-  layoutRing();
-  startRingLoop();
+  renderSpotDots();
+  layoutSpot();
+  armSpotAuto();
 }
-function layoutRing(){
-  var n = ringState.docs.length;
-  var ring = $("ring");
-  if(!n){ ring.style.transform = ""; return; }
-  var g = ringGeom(n);
-  ringState.rz = g.rz;
-  ringState.cscale = g.s;
-  Array.prototype.forEach.call(ring.querySelectorAll(".ring-card"), function(card, i){
-    card.style.transform = "rotateY(" + (i * 360 / n) + "deg) translateZ(" + g.rz + "px) scale(" + g.s + ")";
-  });
-  updateRingTransform();
-}
-function updateRingTransform(){
-  var ring = $("ring");
-  if(!ring) return;
-  ring.style.transform = "translateZ(" + (-(ringState.rz || 0)) + "px) rotateY(" + ringState.rot + "deg)";
-  updateRingDepth();
-}
-/* back / edge-on cards fade out, so the ring never shows thin slivers or a muddy back cluster */
-function updateRingDepth(){
-  var n = ringState.docs.length;
-  var ring = $("ring");
-  if(!n || !ring) return;
-  var cards = ring.querySelectorAll(".ring-card");
-  Array.prototype.forEach.call(cards, function(card, i){
-    var a = ((i * 360 / n + ringState.rot) % 360 + 360) % 360;
-    if(a > 180) a -= 360;
-    var facing = Math.cos(a * Math.PI / 180); /* 1 = front, 0 = edge-on, -1 = back */
-    card.style.opacity = facing <= 0 ? "0" : Math.pow(facing, 1.6).toFixed(3);
+function renderSpotDots(){
+  var dots = $("spotDots");
+  dots.innerHTML = spotState.docs.map(function(d, i){
+    return '<button type="button" class="spot-dot" role="tab" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 张：《' + esc(d.title) + '》"></button>';
+  }).join("");
+  Array.prototype.forEach.call(dots.querySelectorAll(".spot-dot"), function(dot){
+    dot.addEventListener("click", function(){ spotGo(parseInt(dot.getAttribute("data-i"), 10), true); });
   });
 }
-function startRingLoop(){
-  if(ringState.raf) return;
-  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  function step(now){
-    ringState.raf = requestAnimationFrame(step);
-    if(currentView !== "home" || document.hidden){ ringState.lastT = now || 0; return; }
-    /* dragging pauses the spin; releasing resumes it from where it stopped */
-    if(ringState.dragging){ ringState.lastT = now || 0; return; }
-    var dt = ringState.lastT ? Math.min(Math.max((now || 0) - ringState.lastT, 0), 100) : 16;
-    ringState.lastT = now || 0;
-    if(Math.abs(ringState.vel) >= 0.001){
-      ringState.rot += ringState.vel;
-      ringState.vel *= 0.94;
+/* distance between neighbour card centres: 62% of a card width, so each side
+   card shows about half of itself next to the big centre card */
+function spotStep(){
+  var card = $("spotTrack") && $("spotTrack").querySelector(".spot-card");
+  var w = card ? card.offsetWidth : 0;
+  if(!w) w = window.innerWidth <= 640 ? 264 : 336;
+  return w * (window.innerWidth <= 640 ? 0.66 : 0.62);
+}
+function layoutSpot(){
+  var n = spotState.docs.length;
+  var track = $("spotTrack");
+  var stage = $("spotStage");
+  if(!track || !stage) return;
+  var single = n <= 1;
+  $("spotPrev").style.display = single ? "none" : "";
+  $("spotNext").style.display = single ? "none" : "";
+  $("spotDots").style.display = single ? "none" : "";
+  if(!n) return;
+  var step = spotStep();
+  Array.prototype.forEach.call(track.querySelectorAll(".spot-card"), function(card, i){
+    var off = ((i - spotState.cur) % n + n) % n;
+    if(off > n / 2) off -= n;
+    var a = Math.abs(off);
+    var s = a === 0 ? 1 : a === 1 ? 0.82 : a === 2 ? 0.68 : 0.55;
+    var op = a === 0 ? 1 : a === 1 ? 0.85 : a === 2 ? 0.3 : 0;
+    card.style.transform = "translateX(" + (off * step) + "px) scale(" + s + ")";
+    card.style.opacity = op;
+    card.style.zIndex = String(10 - a);
+    card.style.pointerEvents = a <= 1 ? "" : "none";
+    card.tabIndex = a <= 1 ? 0 : -1;
+    card.classList.toggle("center", off === 0);
+    card.setAttribute("aria-hidden", a > 2 ? "true" : "false");
+  });
+  Array.prototype.forEach.call($("spotDots").querySelectorAll(".spot-dot"), function(dot, i){
+    dot.classList.toggle("active", i === spotState.cur);
+  });
+}
+function spotGo(i, manual){
+  var n = spotState.docs.length;
+  if(!n) return;
+  spotState.cur = ((i % n) + n) % n;
+  layoutSpot();
+  if(manual) armSpotAuto(); /* restart the 4.5s clock so it never jumps right after a manual switch */
+}
+function armSpotAuto(){
+  pauseSpotAuto();
+  if(spotReducedMotion()) return;
+  if(spotState.docs.length <= 1) return;
+  spotState.timer = setTimeout(function tick(){
+    if(currentView === "home" && !document.hidden && !spotState.dragging && !spotState.hover){
+      spotGo(spotState.cur + 1, false);
     }
-    /* continuous full-circle spin: 360° in ~20s (18°/s) */
-    ringState.rot = (ringState.rot + dt * 0.018) % 360;
-    updateRingTransform();
-  }
-  ringState.raf = requestAnimationFrame(step);
+    spotState.timer = setTimeout(tick, SPOT_AUTO_MS);
+  }, SPOT_AUTO_MS);
 }
-(function initRingDrag(){
-  var stage = $("ringStage");
-  var down = false, startX = 0, startRot = 0;
+function pauseSpotAuto(){
+  if(spotState.timer){ clearTimeout(spotState.timer); spotState.timer = null; }
+}
+(function initSpot(){
+  var stage = $("spotStage");
+  var track = $("spotTrack");
+  $("spotPrev").addEventListener("click", function(){ spotGo(spotState.cur - 1, true); });
+  $("spotNext").addEventListener("click", function(){ spotGo(spotState.cur + 1, true); });
+  stage.addEventListener("mouseenter", function(){ spotState.hover = true; pauseSpotAuto(); });
+  stage.addEventListener("mouseleave", function(){ spotState.hover = false; armSpotAuto(); });
+  stage.addEventListener("keydown", function(ev){
+    if(ev.key === "ArrowLeft"){ spotGo(spotState.cur - 1, true); ev.preventDefault(); }
+    if(ev.key === "ArrowRight"){ spotGo(spotState.cur + 1, true); ev.preventDefault(); }
+  });
+  var down = false, startX = 0, startY = 0, dx = 0;
   stage.addEventListener("pointerdown", function(ev){
-    down = true; ringState.dragging = true; ringState.moved = 0;
-    startX = ev.clientX; startRot = ringState.rot; ringState.lastX = ev.clientX;
+    down = true; dx = 0; spotState.dragging = true; spotState.moved = 0;
+    startX = ev.clientX; startY = ev.clientY;
     stage.classList.add("dragging");
+    pauseSpotAuto();
   });
-  window.addEventListener("pointermove", function(ev){
+  stage.addEventListener("pointermove", function(ev){
     if(!down) return;
-    var dx = ev.clientX - startX;
-    ringState.moved = Math.max(ringState.moved, Math.abs(dx));
-    ringState.vel = (ev.clientX - ringState.lastX) * 0.12;
-    ringState.lastX = ev.clientX;
-    ringState.rot = startRot + dx * 0.28;
-    updateRingTransform();
+    dx = ev.clientX - startX;
+    spotState.moved = Math.max(spotState.moved, Math.abs(dx));
+    if(track) track.style.transform = "translateX(" + Math.max(-70, Math.min(70, dx * 0.35)) + "px)";
   });
-  window.addEventListener("pointerup", function(){ down = false; ringState.dragging = false; stage.classList.remove("dragging"); });
+  function endDrag(ev){
+    if(!down) return;
+    down = false; spotState.dragging = false;
+    stage.classList.remove("dragging");
+    if(track){
+      track.style.transition = "transform .25s ease";
+      track.style.transform = "";
+      setTimeout(function(){ track.style.transition = ""; }, 260);
+    }
+    if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(ev.clientY - startY)){
+      spotGo(spotState.cur + (dx < 0 ? 1 : -1), true);
+    } else {
+      armSpotAuto();
+    }
+    dx = 0;
+  }
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
   stage.addEventListener("click", function(ev){
-    if(ringState.moved > 8) return;
-    var card = ev.target.closest ? ev.target.closest(".ring-card") : null;
-    if(card) enterSpace(card.getAttribute("data-id"), ev.clientX, ev.clientY);
+    if(spotState.moved > 8) return;
+    var card = ev.target.closest ? ev.target.closest(".spot-card") : null;
+    if(!card) return;
+    var i = parseInt(card.getAttribute("data-i"), 10);
+    if(i === spotState.cur) enterSpace(card.getAttribute("data-id"), ev.clientX, ev.clientY);
+    else spotGo(i, true);
   });
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) pauseSpotAuto(); else armSpotAuto();
+  });
+  window.addEventListener("resize", function(){ layoutSpot(); });
 })();
+
 
 /* ---------- card assembly reveal ---------- */
 var cardIO = null;
