@@ -187,30 +187,16 @@ body.side-closed .sidebar{display:none}
 @media (max-width:34rem){ #helpBtn{display:none} }
 #readProgress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--teal);z-index:70;transition:width .12s linear}
 .wrap{width:100%;max-width:64rem;margin:0 auto;padding:1.6rem 1.25rem 3rem;flex:1}
-/* ---------- HOME hero (video cover panel) ---------- */
-.hero-home{
-  padding:2rem 1.8rem 1.6rem;animation:rise .5s var(--ease) both;
-  background:var(--panel);
-  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
-  border:1px solid var(--brd);border-radius:var(--r-panel);
-}
-.hero-home .kicker{display:block;font-size:.72rem;letter-spacing:.28em;color:var(--faint);font-weight:500;margin:0 0 .55rem}
-.hero-home h1{font-size:clamp(1.8rem,4.5vw,2.4rem);line-height:1.25;margin:0 0 .5rem;color:var(--ink);font-weight:600}
-.hero-home p{margin:0;color:var(--muted);max-width:42rem;font-size:.97rem}
-.hero-stats{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.1rem 0 0;padding:0;list-style:none}
-.hero-stats li{font-size:.85rem;font-weight:400;color:var(--muted);background:var(--hover);border:1px solid var(--brd);border-radius:999px;padding:.3rem .8rem}
-.hero-stats b{font-weight:600;color:var(--teal-strong)}
-.scroll-cue{display:flex;align-items:center;gap:.5rem;margin-top:1.2rem;color:var(--faint);font-size:.82rem}
-.scroll-cue svg{width:1rem;height:1rem;animation:cueFloat 2.2s ease-in-out infinite}
+/* ---------- HOME slim title (single line; the card ring is the main visual) ---------- */
+.home-title{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;margin:.2rem 0 0;padding:0 .2rem;animation:rise .5s var(--ease) both}
+.home-title h1{font-size:1.05rem;line-height:1.4;margin:0;color:var(--ink);font-weight:600;letter-spacing:.02em}
+.home-title span{font-size:.82rem;color:var(--faint)}
 /* ---------- card ring (CSS 3D, draggable, full 360 spin in JS) ---------- */
-.ring-sec{margin:1.8rem 0 .4rem}
-.ring-head{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin:0 0 .2rem}
-.ring-head h2{font-size:1.15rem;margin:0;font-weight:600}
-.ring-head span{color:var(--muted);font-size:.86rem}
+.ring-sec{margin:.9rem 0 .4rem}
 .ring-stage{
   position:relative;height:21rem;perspective:1100px;overflow:hidden;cursor:grab;touch-action:pan-y;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);
 }
 .ring-stage.dragging{cursor:grabbing}
 .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
@@ -236,7 +222,6 @@ body.side-closed .sidebar{display:none}
   .ring-card{left:-5.4rem;top:-6.9rem;width:10.8rem;height:13.8rem;padding:.85rem .9rem}
   .ring-card .rc-count{font-size:1.45rem}
   .ring-card p{-webkit-line-clamp:2}
-  .hero-home{padding:1.4rem 1.1rem 1.2rem}
 }
 /* ---------- home controls ---------- */
 .home-controls{margin:1.6rem 0 0}
@@ -442,20 +427,13 @@ footer{width:100%;max-width:64rem;margin:0 auto;padding:0 1.25rem 2.2rem;color:v
   <div class="wrap">
     <!-- ======== 首页：视频封面 + 卡片环 + 卡片网格 ======== -->
     <div id="homeView">
-      <section class="hero-home">
-        <span class="kicker">CREATIVE SPACE</span>
+      <div class="home-title">
         <h1>创作空间</h1>
-        <p id="heroSub"></p>
-        <ul class="hero-stats" id="heroStats"></ul>
-        <div class="scroll-cue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v14M6 13l6 6 6-6"/></svg><span>向下滚动看卡片</span></div>
-      </section>
+        <span id="homeCount"></span>
+      </div>
 
       <section class="ring-sec" id="ringSec">
-        <div class="ring-head">
-          <h2>文档卡片环</h2>
-          <span>自动整圈旋转 · 按住拖动暂停 · 点一张卡片进入它的空间</span>
-        </div>
-        <div class="ring-stage" id="ringStage" aria-label="文档卡片环，可拖动旋转">
+        <div class="ring-stage" id="ringStage" aria-label="卡片环，可拖动旋转">
           <div class="ring" id="ring"></div>
         </div>
       </section>
@@ -1108,10 +1086,8 @@ function renderHome(){
   docs.forEach(function(d){ totalEntries += entryCount(d); });
   var totalCards = 0;
   docs.forEach(function(d){ totalCards += spaceCards(d).length; });
-  $("heroSub").textContent = "一共 " + docs.length + " 个空间、" + totalCards + " 张卡片、" + totalEntries + " 条内容。点开空间卡片进去，里面是卡片列表，再点一张卡片，整份原文一页看完。空间和卡片都能自己加、能改名。";
-  $("heroStats").innerHTML = docs.map(function(d){
-    return "<li>" + esc(d.title) + " · <b>" + entryCount(d) + " 条</b></li>";
-  }).join("");
+  var hc = $("homeCount");
+  if(hc) hc.textContent = docs.length + " 个空间 · " + totalCards + " 张卡片 · " + totalEntries + " 条内容";
   renderRing(docs);
   renderRecent();
   renderGrid();
@@ -1213,16 +1189,46 @@ function renderFoot(){
 }
 
 /* ---------- card ring (lightweight CSS 3D, draggable) ---------- */
-var ringState = { rot: 45, rz: 0, vel: 0, dragging: false, moved: 0, lastX: 0, lastT: 0, raf: null, docs: [] };
-function ringRadius(n){
-  var w = window.innerWidth;
-  var cardW = w <= 640 ? 173 : 221;
-  if(n <= 1) return 0;
-  var r = (cardW / 2) / Math.tan(Math.PI / n);
-  return Math.max(190, Math.min(560, r * 1.12));
+var ringState = { rot: 0, rz: 0, vel: 0, dragging: false, moved: 0, lastX: 0, lastT: 0, raf: null, docs: [] };
+/* ring geometry adapts to card count: more cards -> smaller cards + larger radius,
+   capped so the projected ring fits inside the stage (side cards fade before the edge) */
+function ringGeom(n){
+  var stage = $("ringStage");
+  var w = stage ? stage.clientWidth : window.innerWidth;
+  var mob = window.innerWidth <= 640;
+  var baseW = mob ? 173 : 221;
+  var persp = mob ? 800 : 1100;
+  if(n <= 1) return { rz: 0, s: 1 };
+  var halfChord = baseW * 1.15 / 2; /* half of (card width + 15% gap) */
+  var margin = Math.max(24, w * 0.04);
+  var halfW = Math.max(120, w / 2 - margin);
+  /* widest projected extent of a card at radius R (sampled over facing angles) */
+  function maxExtent(R, cardW){
+    var m = 0;
+    for(var d = 0; d <= 90; d += 2){
+      var th = d * Math.PI / 180;
+      var z = -R * (1 - Math.cos(th));
+      var sc = persp / (persp - z);
+      var e = R * Math.sin(th) * sc + (cardW * Math.cos(th) * sc) / 2;
+      if(e > m) m = e;
+    }
+    return m;
+  }
+  /* binary-search the largest radius whose projected ring fits inside the stage */
+  var lo = 0, hi = 20000;
+  for(var it = 0; it < 28; it++){
+    var mid = (lo + hi) / 2;
+    var sMid = Math.min(1, (mid * Math.sin(Math.PI / n)) / halfChord);
+    if(maxExtent(mid, baseW * sMid) <= halfW) lo = mid; else hi = mid;
+  }
+  var rFit = lo;
+  var s = Math.min(1, (rFit * Math.sin(Math.PI / n)) / halfChord);
+  s = Math.max(0.45, s);
+  var rz = (halfChord * s) / Math.sin(Math.PI / n);
+  return { rz: rz, s: s };
 }
 function renderRing(docs){
-  ringState.docs = docs.slice(0, 10);
+  ringState.docs = docs.slice();
   var ring = $("ring");
   ring.innerHTML = ringState.docs.map(function(d, i){
     return '<button type="button" class="ring-card" data-cat="' + esc(d.cat) + '" data-id="' + esc(d.id) + '" data-i="' + i + '" aria-label="进入《' + esc(d.title) + '》的空间">'
@@ -1240,10 +1246,11 @@ function layoutRing(){
   var n = ringState.docs.length;
   var ring = $("ring");
   if(!n){ ring.style.transform = ""; return; }
-  var rz = ringRadius(n);
-  ringState.rz = rz;
+  var g = ringGeom(n);
+  ringState.rz = g.rz;
+  ringState.cscale = g.s;
   Array.prototype.forEach.call(ring.querySelectorAll(".ring-card"), function(card, i){
-    card.style.transform = "rotateY(" + (i * 360 / n) + "deg) translateZ(" + rz + "px)";
+    card.style.transform = "rotateY(" + (i * 360 / n) + "deg) translateZ(" + g.rz + "px) scale(" + g.s + ")";
   });
   updateRingTransform();
 }
@@ -1251,6 +1258,20 @@ function updateRingTransform(){
   var ring = $("ring");
   if(!ring) return;
   ring.style.transform = "translateZ(" + (-(ringState.rz || 0)) + "px) rotateY(" + ringState.rot + "deg)";
+  updateRingDepth();
+}
+/* back / edge-on cards fade out, so the ring never shows thin slivers or a muddy back cluster */
+function updateRingDepth(){
+  var n = ringState.docs.length;
+  var ring = $("ring");
+  if(!n || !ring) return;
+  var cards = ring.querySelectorAll(".ring-card");
+  Array.prototype.forEach.call(cards, function(card, i){
+    var a = ((i * 360 / n + ringState.rot) % 360 + 360) % 360;
+    if(a > 180) a -= 360;
+    var facing = Math.cos(a * Math.PI / 180); /* 1 = front, 0 = edge-on, -1 = back */
+    card.style.opacity = facing <= 0 ? "0" : Math.pow(facing, 1.6).toFixed(3);
+  });
 }
 function startRingLoop(){
   if(ringState.raf) return;
@@ -1287,7 +1308,7 @@ function startRingLoop(){
     ringState.vel = (ev.clientX - ringState.lastX) * 0.12;
     ringState.lastX = ev.clientX;
     ringState.rot = startRot + dx * 0.28;
-    layoutRing();
+    updateRingTransform();
   });
   window.addEventListener("pointerup", function(){ down = false; ringState.dragging = false; stage.classList.remove("dragging"); });
   stage.addEventListener("click", function(ev){
@@ -1960,11 +1981,13 @@ function renderSidebar(){
 $("menuBtn").addEventListener("click", function(){
   if(window.innerWidth <= 864) document.body.classList.toggle("side-open");
   else document.body.classList.toggle("side-closed");
+  setTimeout(layoutRing, 350);
 });
 $("sideScrim").addEventListener("click", closeSideMobile);
 $("sideCloseBtn").addEventListener("click", function(){
   if(window.innerWidth <= 864) closeSideMobile();
   else document.body.classList.add("side-closed");
+  setTimeout(layoutRing, 350);
 });
 $("sideNewBtn").addEventListener("click", function(){ closeSideMobile(); openAdd(); });
 $("sideHelpBtn").addEventListener("click", function(){ closeSideMobile(); $("helpModal").hidden = false; });
